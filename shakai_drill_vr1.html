@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="社会ドリル">
+<meta name="theme-color" content="#0d0f1a">
+<title>社会ドリル 期末対策</title>
+<style>
+:root {
+  --bg:#0d0f1a; --surface:#141728; --surface2:#1e2340;
+  --text:#e8eaf6; --text2:#7880a0;
+  --radius:14px;
+  --correct:#69c46d; --wrong:#e05c5c; --combo:#ffd54f;
+  --sk:#66bb6a; --sk-dark:#0d1f0d;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;}
+html,body{height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;}
+body{
+  font-family:'Hiragino Sans','Hiragino Kaku Gothic ProN',sans-serif;
+  background:var(--bg);color:var(--text);
+  -webkit-text-size-adjust:100%;
+  position:fixed;width:100%;
+}
+.screen{display:none;flex-direction:column;position:absolute;inset:0;overflow:hidden;}
+.screen.active{display:flex;}
+#top,#home,#result{overflow-y:auto;-webkit-overflow-scrolling:touch;}
+
+/* ===== TOP ===== */
+#top{
+  align-items:center;
+  padding:calc(40px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom));
+  gap:16px;
+}
+.app-logo{font-size:60px;text-align:center;}
+.app-title{font-size:26px;font-weight:800;text-align:center;letter-spacing:.05em;}
+.app-title span{background:linear-gradient(90deg,#66bb6a,#43a047,#1b5e20);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.exam-badge{background:var(--surface2);border:1.5px solid var(--sk);border-radius:12px;padding:10px 20px;font-size:13px;color:var(--sk);font-weight:700;}
+.unit-cards{display:flex;flex-direction:column;gap:12px;width:100%;max-width:380px;}
+.unit-card{
+  background:var(--surface);border:none;border-radius:var(--radius);
+  padding:18px 20px;display:flex;align-items:center;gap:14px;
+  cursor:pointer;text-align:left;-webkit-appearance:none;
+  border-left:4px solid var(--sk);
+}
+.unit-card-icon{font-size:28px;flex-shrink:0;}
+.unit-card-info{flex:1;}
+.unit-card-name{font-size:16px;font-weight:700;color:var(--text);}
+.unit-card-count{font-size:12px;color:var(--text2);margin-top:3px;}
+.unit-card-acc{font-size:12px;color:var(--sk);margin-top:2px;}
+
+.stats-box{background:var(--surface);border-radius:var(--radius);padding:14px 20px;width:100%;max-width:380px;text-align:center;}
+.stats-box-title{font-size:12px;color:var(--text2);margin-bottom:8px;}
+.stats-row{display:flex;justify-content:space-around;}
+.stats-item{text-align:center;}
+.stats-num{font-size:22px;font-weight:800;color:var(--sk);}
+.stats-label{font-size:11px;color:var(--text2);}
+
+.top-btn{
+  background:var(--sk);color:#fff;font-size:16px;font-weight:800;
+  border:none;border-radius:var(--radius);padding:16px;width:100%;max-width:380px;
+  cursor:pointer;-webkit-appearance:none;
+}
+.top-btn.outline{background:transparent;border:2px solid var(--sk);color:var(--sk);}
+
+/* ===== HOME ===== */
+#home{
+  padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+  gap:14px;
+}
+.home-header{display:flex;align-items:center;gap:10px;padding:4px 0;}
+.home-back{background:none;border:none;color:var(--text2);font-size:22px;cursor:pointer;padding:4px;}
+.home-title{font-size:18px;font-weight:800;}
+.section-label{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.08em;}
+.level-cards{display:flex;flex-direction:column;gap:10px;}
+.level-card{
+  background:var(--surface);border:none;border-radius:12px;
+  padding:16px 18px;display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer;-webkit-appearance:none;border-left:4px solid var(--sk);
+}
+.level-card-left{display:flex;align-items:center;gap:12px;}
+.level-card-icon{font-size:22px;}
+.level-card-name{font-size:15px;font-weight:700;}
+.level-card-desc{font-size:12px;color:var(--text2);margin-top:2px;}
+.level-card-acc{font-size:12px;color:var(--sk);}
+.weak-card{
+  background:var(--surface);border-radius:12px;padding:16px 18px;
+  display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer;border:none;-webkit-appearance:none;border-left:4px solid #ef5350;
+}
+.weak-count{font-size:12px;color:#ef5350;font-weight:700;}
+
+/* ===== QUIZ ===== */
+#quiz{
+  padding-top:calc(env(safe-area-inset-top));
+  padding-bottom:calc(env(safe-area-inset-bottom));
+}
+.quiz-header{
+  display:flex;align-items:center;gap:10px;
+  padding:14px 16px 10px;flex-shrink:0;
+  border-bottom:1px solid var(--surface2);
+}
+.quiz-quit{background:none;border:none;color:var(--text2);font-size:22px;cursor:pointer;}
+.quiz-progress-wrap{flex:1;}
+.quiz-prog-label{font-size:11px;color:var(--text2);margin-bottom:4px;}
+.quiz-prog-bar{background:var(--surface2);border-radius:4px;height:6px;overflow:hidden;}
+.quiz-prog-fill{background:var(--sk);height:100%;border-radius:4px;transition:width .3s;}
+.quiz-score{text-align:right;font-size:13px;font-weight:800;color:var(--sk);white-space:nowrap;}
+.combo-badge{background:var(--combo);color:#000;font-size:11px;font-weight:800;border-radius:8px;padding:2px 7px;white-space:nowrap;}
+
+#quiz-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px;}
+.q-meta{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+.q-lv{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;}
+.q-lv.BASIC{background:#1a2a3a;color:#64b5f6;}
+.q-lv.STANDARD{background:#2a1a3a;color:#ce93d8;}
+.q-lv.ADVANCED{background:#3a1a1a;color:#ef9a9a;}
+.q-unit-label{font-size:11px;color:var(--text2);padding:3px 9px;background:var(--surface2);border-radius:20px;}
+.q-text{font-size:17px;font-weight:700;line-height:1.6;margin-bottom:18px;}
+.choices{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+.choice-btn{
+  width:100%;padding:14px 16px;text-align:left;
+  background:var(--surface2);border:1.5px solid transparent;
+  border-radius:12px;color:var(--text);font-size:15px;
+  cursor:pointer;-webkit-appearance:none;
+  transition:background .15s,border-color .15s;
+}
+.choice-btn:disabled{cursor:default;}
+.choice-btn.correct{background:#1a3a1e;border-color:var(--correct);color:var(--correct);}
+.choice-btn.wrong{background:#3a1a1a;border-color:var(--wrong);color:var(--wrong);}
+.retry-msg{background:#2a1a0a;border-radius:10px;padding:11px 14px;font-size:14px;font-weight:700;color:#ffb74d;border-left:3px solid #ffb74d;text-align:center;margin-bottom:12px;}
+.exp-box{background:var(--surface);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--text2);line-height:1.6;border-left:3px solid var(--sk);margin-bottom:12px;}
+.next-btn{
+  background:var(--sk);color:#fff;font-size:15px;font-weight:800;
+  border:none;border-radius:var(--radius);padding:16px;width:100%;
+  cursor:pointer;-webkit-appearance:none;
+}
+
+/* ===== RESULT ===== */
+#result{
+  align-items:center;
+  padding:calc(40px + env(safe-area-inset-top)) 20px calc(32px + env(safe-area-inset-bottom));
+  gap:16px;
+}
+.result-title{font-size:24px;font-weight:800;}
+.result-score-box{
+  background:var(--surface);border-radius:var(--radius);
+  padding:24px 32px;text-align:center;width:100%;max-width:380px;
+}
+.result-pts{font-size:48px;font-weight:900;color:var(--sk);}
+.result-pts-label{font-size:14px;color:var(--text2);}
+.result-stats{display:flex;justify-content:space-around;margin-top:16px;}
+.result-stat{text-align:center;}
+.result-stat-num{font-size:22px;font-weight:800;}
+.result-stat-label{font-size:11px;color:var(--text2);}
+.result-btn{
+  background:var(--sk);color:#fff;font-size:16px;font-weight:800;
+  border:none;border-radius:var(--radius);padding:16px;width:100%;max-width:380px;
+  cursor:pointer;-webkit-appearance:none;
+}
+.result-btn.outline{background:transparent;border:2px solid var(--sk);color:var(--sk);}
+
+/* ===== MODAL ===== */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;align-items:center;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.modal-box{background:var(--surface);border-radius:16px;padding:28px 24px;width:calc(100% - 48px);max-width:340px;text-align:center;}
+.modal-title{font-size:18px;font-weight:800;margin-bottom:10px;}
+.modal-desc{font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:20px;}
+.modal-btns{display:flex;gap:12px;}
+.modal-btn{flex:1;padding:13px;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;-webkit-appearance:none;}
+.modal-btn.cancel{background:var(--surface2);color:var(--text);}
+.modal-btn.confirm{background:#ef5350;color:#fff;}
+</style>
+</head>
+<body>
+
+<!-- ===== TOP ===== -->
+<div id="top" class="screen active">
+  <div class="app-logo">🌍</div>
+  <div class="app-title"><span>社会ドリル</span></div>
+  <div class="exam-badge">🗓 期末テスト対策｜4章 世界の気候とくらし</div>
+
+  <div class="stats-box">
+    <div class="stats-box-title">総合成績</div>
+    <div class="stats-row">
+      <div class="stats-item"><div class="stats-num" id="top-total-correct">0</div><div class="stats-label">正解数</div></div>
+      <div class="stats-item"><div class="stats-num" id="top-acc">—</div><div class="stats-label">正答率</div></div>
+      <div class="stats-item"><div class="stats-num" id="top-weak-cnt">0</div><div class="stats-label">苦手問題</div></div>
+    </div>
+  </div>
+
+  <div class="unit-cards">
+    <button class="unit-card" onclick="openHome('kiko')">
+      <div class="unit-card-icon">🌡️</div>
+      <div class="unit-card-info">
+        <div class="unit-card-name">世界の気候区分</div>
+        <div class="unit-card-count">1・2節 ／ 25問</div>
+        <div class="unit-card-acc" id="acc-kiko">未挑戦</div>
+      </div>
+    </button>
+    <button class="unit-card" onclick="openHome('kurashi')">
+      <div class="unit-card-icon">🏠</div>
+      <div class="unit-card-info">
+        <div class="unit-card-name">気候と人々のくらし</div>
+        <div class="unit-card-count">2節 ／ 20問</div>
+        <div class="unit-card-acc" id="acc-kurashi">未挑戦</div>
+      </div>
+    </button>
+    <button class="unit-card" onclick="openHome('minzoku')">
+      <div class="unit-card-icon">🌐</div>
+      <div class="unit-card-info">
+        <div class="unit-card-name">衣食住・民族・言語・宗教</div>
+        <div class="unit-card-count">3・4節 ／ 22問</div>
+        <div class="unit-card-acc" id="acc-minzoku">未挑戦</div>
+      </div>
+    </button>
+  </div>
+
+  <button class="top-btn outline" onclick="openHome('all')">🔁 全単元まとめて挑戦</button>
+  <button class="top-btn outline" onclick="openHome('weak')">⚠️ 苦手克服モード</button>
+</div>
+
+<!-- ===== HOME ===== -->
+<div id="home" class="screen">
+  <div class="home-header">
+    <button class="home-back" onclick="showScreen('top')">←</button>
+    <div class="home-title" id="home-title">レベル選択</div>
+  </div>
+  <div class="section-label" style="padding:0 4px;">レベルを選ぶ</div>
+  <div class="level-cards">
+    <button class="level-card" onclick="startQuiz('BASIC')">
+      <div class="level-card-left">
+        <div class="level-card-icon">⭐</div>
+        <div>
+          <div class="level-card-name">BASIC</div>
+          <div class="level-card-desc">用語の確認・基礎固め（1pt）</div>
+        </div>
+      </div>
+      <div class="level-card-acc" id="home-acc-basic">—</div>
+    </button>
+    <button class="level-card" onclick="startQuiz('STANDARD')">
+      <div class="level-card-left">
+        <div class="level-card-icon">⭐⭐</div>
+        <div>
+          <div class="level-card-name">STANDARD</div>
+          <div class="level-card-desc">理解を深める応用問題（2pt）</div>
+        </div>
+      </div>
+      <div class="level-card-acc" id="home-acc-standard">—</div>
+    </button>
+    <button class="level-card" onclick="startQuiz('ADVANCED')">
+      <div class="level-card-left">
+        <div class="level-card-icon">⭐⭐⭐</div>
+        <div>
+          <div class="level-card-name">ADVANCED</div>
+          <div class="level-card-desc">記述・応用の難問（3pt）</div>
+        </div>
+      </div>
+      <div class="level-card-acc" id="home-acc-advanced">—</div>
+    </button>
+    <button class="level-card" onclick="startQuiz('ALL')">
+      <div class="level-card-left">
+        <div class="level-card-icon">🎯</div>
+        <div>
+          <div class="level-card-name">ALL まとめて</div>
+          <div class="level-card-desc">全レベルをシャッフル</div>
+        </div>
+      </div>
+      <div class="level-card-acc" id="home-acc-all">—</div>
+    </button>
+  </div>
+  <div class="section-label" style="padding:0 4px;margin-top:4px;">苦手克服</div>
+  <button class="weak-card" onclick="startQuiz('WEAK')">
+    <div>
+      <div style="font-size:15px;font-weight:700;">⚠️ 苦手問題だけ挑戦</div>
+      <div class="weak-count" id="home-weak-count">0問登録中</div>
+    </div>
+    <div style="font-size:20px;color:var(--text2);">›</div>
+  </button>
+</div>
+
+<!-- ===== QUIZ ===== -->
+<div id="quiz" class="screen">
+  <div class="quiz-header">
+    <button class="quiz-quit" onclick="confirmQuit()">✕</button>
+    <div class="quiz-progress-wrap">
+      <div class="quiz-prog-label" id="prog-label">1 / 10</div>
+      <div class="quiz-prog-bar"><div class="quiz-prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div class="quiz-score" id="quiz-score">0pt</div>
+    <div class="combo-badge" id="combo-badge" style="display:none">🔥×1</div>
+  </div>
+
+  <div id="quiz-body">
+    <div class="q-meta">
+      <span class="q-lv" id="q-lv"></span>
+      <span class="q-unit-label" id="q-unit-label"></span>
+    </div>
+    <div class="q-text" id="q-text"></div>
+    <div class="choices" id="choices"></div>
+    <div class="retry-msg" id="retry-msg" style="display:none">違うよ。もう一度チャレンジしてみよう。</div>
+    <div class="exp-box" id="exp-box" style="display:none"></div>
+    <button class="next-btn" id="next-btn" style="display:none" onclick="nextQ()">次の問題 →</button>
+  </div>
+</div>
+
+<!-- ===== RESULT ===== -->
+<div id="result" class="screen">
+  <div class="result-title">🎉 結果発表</div>
+  <div class="result-score-box">
+    <div class="result-pts" id="result-pts">0</div>
+    <div class="result-pts-label">pt 獲得</div>
+    <div class="result-stats">
+      <div class="result-stat"><div class="result-stat-num" id="res-correct">0</div><div class="result-stat-label">一発正解</div></div>
+      <div class="result-stat"><div class="result-stat-num" id="res-total">0</div><div class="result-stat-label">出題数</div></div>
+      <div class="result-stat"><div class="result-stat-num" id="res-acc">—</div><div class="result-stat-label">正答率</div></div>
+    </div>
+  </div>
+  <button class="result-btn" onclick="startQuiz(currentLevel)">🔁 もう一度</button>
+  <button class="result-btn outline" onclick="showScreen('home')">レベル選択に戻る</button>
+  <button class="result-btn outline" onclick="showScreen('top')">トップに戻る</button>
+</div>
+
+<!-- ===== QUIT MODAL ===== -->
+<div class="modal-overlay" id="quit-modal">
+  <div class="modal-box">
+    <div class="modal-title">やめますか？</div>
+    <div class="modal-desc">途中でやめると<br>この回の記録は保存されません。</div>
+    <div class="modal-btns">
+      <button class="modal-btn cancel" onclick="closeQuit()">続ける</button>
+      <button class="modal-btn confirm" onclick="doQuit()">やめる</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== QUESTIONS =====
+const QUESTIONS = [
+  // === 世界の気候区分（kiko） ===
+  // BASIC
+  {id:'k001',unit:'kiko',lv:'BASIC',q:'気候を表す3つの要素として正しいものを選びなさい。',choices:['気温・降水量・風','気温・湿度・気圧','降水量・湿度・日照','気温・気圧・風速'],ans:0,exp:'気候は気温・降水量・風などで表される。緯度・標高・地形・海流などの影響で地域ごとに異なる。'},
+  {id:'k002',unit:'kiko',lv:'BASIC',q:'気温が最も高いのはどの緯度帯か。',choices:['低緯度（赤道付近）','中緯度','高緯度（極付近）','標高の高い地域'],ans:0,exp:'太陽光の当たり方が強い低緯度ほど気温が高く，高緯度では気温が低くなる。'},
+  {id:'k003',unit:'kiko',lv:'BASIC',q:'一年中一定方向に吹く風を何というか。',choices:['偏西風','季節風','貿易風','モンスーン'],ans:0,exp:'一年中一定方向に吹く風を偏西風・貿易風という。ほぼ半年ごとに風向きが変わる風を季節風（モンスーン）という。'},
+  {id:'k004',unit:'kiko',lv:'BASIC',q:'熱帯に属する気候で，一年中多雨の密林が広がる気候を何というか。',choices:['熱帯雨林気候','サバナ気候','砂漠気候','ステップ気候'],ans:0,exp:'熱帯雨林気候は一年中多雨で，熱帯雨林（熱帯林）の密林が広がる。シンガポールが代表例。'},
+  {id:'k005',unit:'kiko',lv:'BASIC',q:'サバナ気候の特徴として正しいのはどれか。',choices:['雨季と乾季があり，丈の長い草原が広がる','一年中雨が多く密林が広がる','降水量がほとんどなく砂漠が広がる','一年中寒冷で森林が育たない'],ans:0,exp:'サバナ気候は季節風の影響で雨季と乾季があり，まばらな樹木のある草原（サバナ）が広がる。バンコクが代表例。'},
+  {id:'k006',unit:'kiko',lv:'BASIC',q:'砂漠気候の特徴として正しいのはどれか。',choices:['降水量がほとんどなく砂や岩の砂漠が広がる','短い雨季があり草原が広がる','一年を通じて平均した降雨がある','四季の変化がはっきりしている'],ans:0,exp:'砂漠気候（乾燥帯）は降水量がほとんどなく，砂や岩の砂漠が広がる。リヤドが代表例。'},
+  {id:'k007',unit:'kiko',lv:'BASIC',q:'地中海性気候の降水の特徴として正しいのはどれか。',choices:['夏は乾燥し冬に降雨がある','夏に多雨で冬は乾燥する','一年中降雨がほぼ均等にある','一年中乾燥している'],ans:0,exp:'地中海性気候は夏乾燥・冬降雨の気候。夏の強い日差しをさけるため窓が小さく白い壁の住居が多い。ローマが代表例。'},
+  {id:'k008',unit:'kiko',lv:'BASIC',q:'温暖湿潤気候が分布する主な場所はどこか。',choices:['大陸東岸（日本など）','大陸西岸（ヨーロッパなど）','赤道付近','内陸部'],ans:0,exp:'温暖湿潤気候は大陸東岸に多い。季節風の影響で夏は高温多湿，冬は寒冷乾燥となる。東京が代表例。'},
+  {id:'k009',unit:'kiko',lv:'BASIC',q:'亜寒帯（冷帯）の説明として正しいのはどれか。',choices:['北半球の高緯度で夏は短く冬は長く寒冷','北極・南極周辺で一年中寒冷','中緯度で四季の変化がはっきりしている','赤道付近で一年中高温'],ans:0,exp:'亜寒帯（冷帯）は北半球の高緯度に分布。夏は短く冬は長く寒冷で夏冬の気温差が大きい。シベリア（タイガ）が代表。'},
+  {id:'k010',unit:'kiko',lv:'BASIC',q:'ツンドラ気候の特徴として正しいのはどれか。',choices:['短い夏に雪や氷がとけ草やこけ類が生える','一年中雪と氷に覆われる','短い雨季に丈の短い草原が広がる','一年中高温で密林が広がる'],ans:0,exp:'ツンドラ気候（寒帯）は北極海沿岸に分布。短い夏に雪や氷がとけ，草やこけ類が生える。バローが代表例。'},
+  {id:'k011',unit:'kiko',lv:'BASIC',q:'高山気候の特徴として正しいのはどれか。',choices:['標高が高いため低緯度でも気温が低い','緯度が高いため気温が低い','海流の影響で気温が低い','降水量が多いため気温が低い'],ans:0,exp:'高山気候は標高100mごとに気温が約0.65℃低下する。クスコ（アンデス山脈）が代表例。'},
+  {id:'k012',unit:'kiko',lv:'BASIC',q:'熱帯から寒帯への分布の順序として正しいのはどれか。',choices:['熱帯→乾燥帯→温帯→亜寒帯→寒帯','熱帯→温帯→乾燥帯→亜寒帯→寒帯','乾燥帯→熱帯→温帯→亜寒帯→寒帯','熱帯→亜寒帯→温帯→乾燥帯→寒帯'],ans:0,exp:'赤道から両極に向かって，熱帯→乾燥帯→温帯→亜寒帯（冷帯）→寒帯と分布する。'},
+  {id:'k013',unit:'kiko',lv:'BASIC',q:'西岸海洋性気候の特徴として正しいのはどれか。',choices:['偏西風と暖流の影響で一年を通じて平均した降雨がある','夏乾燥・冬降雨の気候','大陸東岸に分布し季節風の影響を受ける','一年中多雨で密林が広がる'],ans:0,exp:'西岸海洋性気候は大陸西岸に多い。偏西風と暖流の影響で高緯度のわりに温暖で一年を通じて平均した降雨がある。ロンドンが代表例。'},
+  // STANDARD
+  {id:'k014',unit:'kiko',lv:'STANDARD',q:'雨温図を見て気候区分を判定する。最寒月平均気温が18℃以上で乾季なしの気候は何か。',choices:['熱帯雨林気候','サバナ気候','温暖湿潤気候','亜寒帯気候'],ans:0,exp:'最寒月平均気温18℃以上かつ乾季なし→熱帯雨林気候。最寒月18℃以上で乾季あり→サバナ気候。'},
+  {id:'k015',unit:'kiko',lv:'STANDARD',q:'次のうちステップ気候の説明として正しいのはどれか。',choices:['乾燥限界の3分の2以上の降水があり丈の短い草原が広がる','砂や岩の砂漠が広がる','短い夏のみ植物が育つ','一年中多雨で熱帯雨林が広がる'],ans:0,exp:'ステップ気候は乾燥帯の一種。乾燥限界の3分の2以上の降水があり，丈の短い草原（ステップ）が広がる。ニアメが代表例。'},
+  {id:'k016',unit:'kiko',lv:'STANDARD',q:'イルクーツク（シベリア）の気候の特徴として正しいのはどれか。',choices:['年較差が大きく夏は比較的暖かく冬は極寒','一年中低温で年較差が小さい','夏乾燥・冬降雨の温暖な気候','一年中多雨で気温変化が少ない'],ans:0,exp:'亜寒帯（冷帯）のイルクーツクは夏冬の気温差（年較差）が非常に大きい。平均気温1.4℃だが夏と冬の差が40℃以上になる。'},
+  {id:'k017',unit:'kiko',lv:'STANDARD',q:'地中海性気候でオリーブやオレンジが栽培される理由として最も適切なものはどれか。',choices:['夏の乾燥と冬の適度な降水がオリーブ・柑橘類の生育に適しているから','一年中降水があり土壌が豊かだから','冬が寒冷で糖分が蓄積されるから','夏の高温多湿が果実の生育を助けるから'],ans:0,exp:'地中海性気候は夏乾燥・冬降雨の特性がオリーブやオレンジ，ぶどうの栽培に適している。ワインの原料も生産される。'},
+  {id:'k018',unit:'kiko',lv:'STANDARD',q:'ロンドン（西岸海洋性気候）とイルクーツク（亜寒帯気候）を比較したとき，ロンドンの特徴として正しいのはどれか。',choices:['年較差が小さく一年中比較的温暖','年較差が大きく夏のみ暖かい','降水量が多く夏に集中する','一年中寒冷で降水量が少ない'],ans:0,exp:'西岸海洋性気候のロンドンは偏西風と暖流の影響で年較差が小さく穏やか。亜寒帯のイルクーツクは年較差が非常に大きい。'},
+  {id:'k019',unit:'kiko',lv:'STANDARD',q:'熱帯雨林気候とサバナ気候の違いとして正しいのはどれか。',choices:['熱帯雨林は一年中多雨，サバナは雨季と乾季がある','熱帯雨林は乾季があり，サバナは一年中多雨','熱帯雨林は温帯，サバナは熱帯に属する','違いはなく同じ気候である'],ans:0,exp:'熱帯雨林気候は一年中多雨（シンガポール年降水量2123mm）。サバナ気候は季節風の影響で雨季と乾季が明確（バンコク年降水量1718mm）。'},
+  {id:'k020',unit:'kiko',lv:'STANDARD',q:'砂漠気候とステップ気候の違いとして正しいのはどれか。',choices:['砂漠はほとんど雨が降らず，ステップは短い雨季がある','砂漠は草原，ステップは砂漠が広がる','どちらも乾燥帯だが温度帯が異なる','ステップは熱帯，砂漠は温帯に属する'],ans:0,exp:'砂漠気候（リヤド年降水量127mm）はほとんど雨が降らず砂漠。ステップ気候（ニアメ年降水量556mm）は短い雨季があり草原が広がる。'},
+  // ADVANCED
+  {id:'k021',unit:'kiko',lv:'ADVANCED',q:'次の雨温図の特徴「最寒月平均気温−3℃未満，最暖月平均気温10℃以上，年降水量472mm」の気候区分と代表都市を答えよ。',choices:['亜寒帯（冷帯）気候・イルクーツク','ツンドラ気候・バロー','温暖湿潤気候・東京','寒帯気候・昭和基地'],ans:0,exp:'最寒月−3℃未満かつ最暖月10℃以上→亜寒帯（冷帯）気候。イルクーツク（平均気温1.4℃，年降水量472mm）が代表。シベリアのタイガ（針葉樹林）が広がる。'},
+  {id:'k022',unit:'kiko',lv:'ADVANCED',q:'ケッペンの気候区分で「植生」に注目した理由として最も適切なものはどれか。',choices:['植生は気候の影響を受けて分布するため，気候区分の指標として有効だから','植生は人間活動の結果であり農業形態を示すから','植生は地形の影響が最も大きいから','植生より気温の方が気候区分に適しているから'],ans:0,exp:'ケッペンはドイツの気候学者で，植生（木の生育など）をもとにした気候区分を考案した。植生は気候の総合的な結果として現れるため優れた指標となる。'},
+  {id:'k023',unit:'kiko',lv:'ADVANCED',q:'南アメリカのキトとマナオスはほぼ同じ緯度にあるが，キトの方が涼しい理由として正しいのはどれか。',choices:['キトの方が標高が高いため気温が低い（高山気候）','キトの方が緯度が高いため気温が低い','キトに流れる海流が寒流だから','キトの降水量が少ないから'],ans:0,exp:'キトはアンデス山脈の高地（約2850m）に位置するため，同緯度のマナオス（低地，熱帯雨林気候）より気温が低い。高山気候の典型例。'},
+  {id:'k024',unit:'kiko',lv:'ADVANCED',q:'次のうち，氷雪気候の説明として正しいのはどれか。',choices:['最暖月平均気温が0℃未満で一年中雪と氷に覆われる','最暖月平均気温が0〜10℃で夏に草が生える','最寒月平均気温が−3℃未満で冬が長い','一年中低温だが夏に農業ができる'],ans:0,exp:'氷雪気候は寒帯の一種で最暖月平均気温が0℃未満。南極やグリーンランドが代表。昭和基地（平均気温−10.5℃）が典型例。'},
+  {id:'k025',unit:'kiko',lv:'ADVANCED',q:'暖流が気候に与える影響として正しいのはどれか。',choices:['沿岸部の気温を温めて西岸海洋性気候の形成に寄与する','沿岸部を冷却して寒冷な気候をもたらす','降水量を減らして乾燥気候を形成する','内陸部まで影響を及ぼして気温差を大きくする'],ans:0,exp:'暖流は低緯度の温かい海水を高緯度へ運ぶ。ヨーロッパ西岸では北大西洋海流（偏西風と暖流）の影響で高緯度のわりに温暖な西岸海洋性気候が形成される。'},
+
+  // === 気候と人々のくらし（kurashi） ===
+  // BASIC
+  {id:'ku001',unit:'kurashi',lv:'BASIC',q:'熱帯地域の伝統的住居の特徴として正しいのはどれか。',choices:['熱気や湿気をさけるための高床式','寒さをさけるための厚い壁と小さな窓','砂嵐をさけるための窓のない住居','永久凍土の上に建てられたコンクリート造り'],ans:0,exp:'熱帯は高温多湿のため，熱気や湿気をさけるための高床式の住居が多い。木や草などでつくられる。'},
+  {id:'ku002',unit:'kurashi',lv:'BASIC',q:'熱帯の河口や入り江のまわりで育つ広葉樹をまとめて何というか。',choices:['マングローブ','タイガ','熱帯雨林','サバナ'],ans:0,exp:'熱帯の河口や入り江のまわりで，川の水と海水が混じり合ったところで育つ広葉樹をマングローブという。'},
+  {id:'ku003',unit:'kurashi',lv:'BASIC',q:'熱帯の浅い海に見られるサンゴの仲間の骨格でできた地形を何というか。',choices:['サンゴ礁','マングローブ','オアシス','砂州'],ans:0,exp:'熱帯の浅い海に見られる，サンゴの仲間の骨格・石灰質の死骸が積み重なった地形をサンゴ礁という。観光資源になっている。'},
+  {id:'ku004',unit:'kurashi',lv:'BASIC',q:'乾燥帯で水が得やすい場所を何というか。',choices:['オアシス','ステップ','サバナ','デルタ'],ans:0,exp:'乾燥帯（砂漠など）で水が得やすい場所をオアシスという。周辺ではかんがいにより小麦やなつめやしを栽培する。'},
+  {id:'ku005',unit:'kurashi',lv:'BASIC',q:'乾燥した土地に水を引くことを何というか。',choices:['かんがい','焼畑農業','遊牧','輪作'],ans:0,exp:'乾燥した土地に水を引くことをかんがいという。オアシス周辺ではかんがいにより農業が行われる。'},
+  {id:'ku006',unit:'kurashi',lv:'BASIC',q:'えさとなる草や水を求めて移動しながら家畜を飼うことを何というか。',choices:['遊牧','焼畑農業','かんがい農業','輪作'],ans:0,exp:'えさとなる草や水を求めて移動しながら家畜（らくだや羊など）を飼うことを遊牧という。乾燥帯でよく見られる。'},
+  {id:'ku007',unit:'kurashi',lv:'BASIC',q:'樹木などを伐採し燃やした灰を肥料にして農作物を栽培する農業を何というか。',choices:['焼畑農業','かんがい農業','遊牧','稲作'],ans:0,exp:'樹木などを伐採・焼却し，その灰を肥料にして農作物を栽培する農業を焼畑農業という。熱帯・乾燥帯で行われる。'},
+  {id:'ku008',unit:'kurashi',lv:'BASIC',q:'サハラ砂漠の南に広がる乾燥した地域を何というか。',choices:['サヘル','タイガ','ステップ','サバナ'],ans:0,exp:'サハラ砂漠の南に広がる乾燥した地域をサヘルという。地球規模で問題となっている砂漠化が進んでいる。'},
+  {id:'ku009',unit:'kurashi',lv:'BASIC',q:'砂漠化とは何か。正しいものを選びなさい。',choices:['たきぎの切りすぎや過放牧などが原因で不毛な荒れ地が広がること','海面上昇で陸地が水没すること','森林が増加して農地が減ること','大気汚染で植物が枯れること'],ans:0,exp:'砂漠化とはたきぎの切りすぎや過放牧などが原因で不毛な荒れ地が広がること。サヘルなどで深刻な問題となっている。'},
+  {id:'ku010',unit:'kurashi',lv:'BASIC',q:'スペインなどで夏の暑さをさけて昼にとる長い休憩を何というか。',choices:['シエスタ','バカンス','モンスーン','ダーチャ'],ans:0,exp:'スペインなどで夏の暑さをさけて昼にとる長い休憩をシエスタという。近年は廃止の動きもある。'},
+  {id:'ku011',unit:'kurashi',lv:'BASIC',q:'亜寒帯（冷帯）のシベリアで見られる一年中凍ったままの土を何というか。',choices:['永久凍土','タイガ','ツンドラ','黒土'],ans:0,exp:'亜寒帯（冷帯）のシベリアで見られる一年中凍ったままの土を永久凍土という。建物が傾くのを防ぐため高床式にする。'},
+  {id:'ku012',unit:'kurashi',lv:'BASIC',q:'カナダの北極海沿岸に住む先住民を何というか。',choices:['イヌイット','アボリジニ','マオリ','アイヌ'],ans:0,exp:'カナダの北極海沿岸に住む先住民をイヌイットという。かつてはあざらしやカリブーの狩りをし，冬は雪のイグルー，夏は毛皮のテントで生活していた。'},
+  {id:'ku013',unit:'kurashi',lv:'BASIC',q:'アンデス山脈の高地で放牧されており，毛を衣服などに利用するために飼われている動物はどれか。',choices:['アルパカ','らくだ','羊','カリブー'],ans:0,exp:'アンデス山脈の高地（アルパカ・リャマを飼育）では，アルパカは毛を衣服に，リャマは荷運びに利用する。'},
+  // STANDARD
+  {id:'ku014',unit:'kurashi',lv:'STANDARD',q:'地中海沿岸の伝統的住居の特徴として正しいのはどれか。',choices:['窓が小さく壁を白く塗った石造りの住居','高床式の木造住居','ゲルとよばれる移動式の住居','丸太でつくったログハウス'],ans:0,exp:'地中海沿岸では夏の強い日差しをさけるため窓が小さく，壁を白く塗った石造りの住居が多い。'},
+  {id:'ku015',unit:'kurashi',lv:'STANDARD',q:'亜寒帯（冷帯）の住居に永久凍土対策として見られる特徴はどれか。',choices:['暖房の熱が地盤に伝わり凍土がとけて建物が傾くのを防ぐため高床式にする','砂嵐を防ぐため窓を小さくする','湿気をさけるため高床にする','洪水を防ぐため高床にする'],ans:0,exp:'亜寒帯のシベリアでは永久凍土の上に建物を建てると暖房の熱が地盤に伝わり凍土がとけて傾く。これを防ぐため高床式にする。'},
+  {id:'ku016',unit:'kurashi',lv:'STANDARD',q:'乾燥帯（砂漠気候）の住居の特徴として最も適切なものはどれか。',choices:['日干しれんがの住居で窓が小さく砂漠の暑さや砂嵐から身を守る','石造りで壁を白く塗る','木や草でつくった高床式','丸太のログハウス'],ans:0,exp:'乾燥帯では日干しれんがの住居や遊牧生活に適した移動式のゲル（テント）が見られる。窓が小さく砂嵐や暑さから身を守る。'},
+  {id:'ku017',unit:'kurashi',lv:'STANDARD',q:'熱帯気候の人々の衣服の特徴として正しいのはどれか。',choices:['ゆったりした木綿や麻の衣服で風通しが良い','毛皮や毛糸でできた保温性の高い衣服','長袖で丈の長い衣服（砂漠の砂から身を守る）','ポンチョとよばれる保温性の高い衣服'],ans:0,exp:'熱帯は高温多湿のため，ゆったりした木綿や麻の風通しの良い衣服が多い。乾燥帯（砂漠）では砂嵐や強い日差しから身を守るため長袖で丈の長い衣服を着る。'},
+  {id:'ku018',unit:'kurashi',lv:'STANDARD',q:'夏にダーチャとよばれる菜園付きの別荘で野菜を栽培する文化が見られる地域はどこか。',choices:['ロシア（亜寒帯）','フランス（温帯）','インド（熱帯）','カナダ（亜寒帯）'],ans:0,exp:'亜寒帯のロシアでは，夏に「ダーチャ」とよばれる菜園付きの小さな別荘で野菜を栽培して保存する文化がある。'},
+  {id:'ku019',unit:'kurashi',lv:'STANDARD',q:'アンデス山脈の高地（標高2000m前後）で主に栽培される作物はどれか。',choices:['じゃがいも','さとうきび','とうもろこし','稲'],ans:0,exp:'アンデス山脈では標高に合わせた農業が行われる。低い標高ではかんきつ類・熱帯作物，2000m前後でとうもろこし，さらに高いところでじゃがいもが主食となる。'},
+  {id:'ku020',unit:'kurashi',lv:'STANDARD',q:'砂漠化を防ぐために有効な対策として正しいのはどれか。',choices:['過放牧を減らし植林を行う','かんがい農業を増やす','遊牧をやめて定住農業に切り替える','焼畑農業をさらに拡大する'],ans:0,exp:'砂漠化はたきぎの切りすぎや過放牧が主な原因。過放牧を減らし植林を進めることが有効な対策となる。'},
+
+  // === 衣食住・民族・言語・宗教（minzoku） ===
+  // BASIC
+  {id:'m001',unit:'minzoku',lv:'BASIC',q:'世界の三大穀物として正しい組み合わせはどれか。',choices:['米・小麦・とうもろこし','米・小麦・大麦','米・とうもろこし・いも','小麦・大豆・とうもろこし'],ans:0,exp:'世界の三大穀物は米・小麦・とうもろこし。いも類（じゃがいもなど）も重要な食料だが三大穀物には含まれない。'},
+  {id:'m002',unit:'minzoku',lv:'BASIC',q:'言語別使用人口が最も多い言語はどれか。',choices:['中国語','英語','スペイン語','ヒンディー語'],ans:0,exp:'言語別使用人口が最も多いのは中国語（約13.11億人）。次いでスペイン語，英語，ヒンディー語の順。英語は国際語として広まっている。'},
+  {id:'m003',unit:'minzoku',lv:'BASIC',q:'中南米諸国で多く話されているヨーロッパの言語はどれか。',choices:['スペイン語','英語','フランス語','ポルトガル語'],ans:0,exp:'中南米諸国ではスペイン語が多く話されている（ブラジルはポルトガル語）。植民地時代の影響による。'},
+  {id:'m004',unit:'minzoku',lv:'BASIC',q:'世界三大宗教として正しい組み合わせはどれか。',choices:['キリスト教・イスラム教・仏教','キリスト教・イスラム教・ヒンドゥー教','仏教・ヒンドゥー教・ユダヤ教','キリスト教・仏教・神道'],ans:0,exp:'世界三大宗教はキリスト教・イスラム教・仏教。ヒンドゥー教は信者数が多いが特定民族と結びついた民族宗教。'},
+  {id:'m005',unit:'minzoku',lv:'BASIC',q:'イスラム教の教典を何というか。',choices:['コーラン（クルアーン）','聖書','経','トーラー'],ans:0,exp:'イスラム教の教典はコーラン（クルアーン）。唯一神アッラーを信仰し，ムハンマドが7世紀にアラビア半島で開いた。'},
+  {id:'m006',unit:'minzoku',lv:'BASIC',q:'キリスト教の教典を何というか。',choices:['聖書','コーラン','経','トーラー'],ans:0,exp:'キリスト教の教典は聖書。紀元前後にイエスがパレスチナで開いた。正教会・カトリック・プロテスタントなどに分かれる。'},
+  {id:'m007',unit:'minzoku',lv:'BASIC',q:'インドで多くの人が信仰している宗教はどれか。',choices:['ヒンドゥー教','イスラム教','仏教','キリスト教'],ans:0,exp:'インドで多くの人が信仰しているのはヒンドゥー教。牛を神聖な動物として大切にし，ガンジス川で沐浴する習慣がある。'},
+  {id:'m008',unit:'minzoku',lv:'BASIC',q:'イスラム教徒の生活の決まりとして正しいのはどれか。',choices:['1日5回聖地メッカに向かって礼拝し，豚肉を食べない','日曜日に教会でいのりをささげ，聖書を読む','牛を神聖な動物とし，ガンジス川で沐浴する','金曜日に寺院で僧侶に寄付をする'],ans:0,exp:'イスラム教徒は1日5回メッカに向かって礼拝し，豚肉・酒は禁止。ハラルのマークがついた食料を食べる。金曜日はモスクで礼拝。'},
+  {id:'m009',unit:'minzoku',lv:'BASIC',q:'インドのヒンドゥー教徒がかつて縛られていた身分制度を何というか。',choices:['カースト','モンスーン','シエスタ','バカンス'],ans:0,exp:'ヒンドゥー教徒はかつてカーストとよばれる身分制度で，職業や結婚の範囲が限られていた。現在も差別のなごりがある。'},
+  {id:'m010',unit:'minzoku',lv:'BASIC',q:'インドの女性が着る民族衣装はどれか。',choices:['サリー','チマ・チョゴリ','ポンチョ','チャドル'],ans:0,exp:'インドの女性が着る民族衣装はサリー。韓国の民族衣装はチマ・チョゴリ（女性），ペルーなど南米の衣装はポンチョ。'},
+  {id:'m011',unit:'minzoku',lv:'BASIC',q:'地中海沿岸のイタリアやスペインなどで伝統的住居に用いられる素材はどれか。',choices:['石','木','日干しれんが','毛皮'],ans:0,exp:'地中海沿岸では石が豊富に産出され，伝統的に石造りの住居が用いられてきた。夏の日差しを遮り涼しく保てる。'},
+  {id:'m012',unit:'minzoku',lv:'BASIC',q:'東南アジアやスリランカで信仰されている仏教の種類はどれか。',choices:['上座部仏教（小乗仏教）','大乗仏教','チベット仏教','禅宗'],ans:0,exp:'東南アジア・スリランカでは上座部仏教（小乗仏教），東アジア（日本・中国・韓国など）では大乗仏教が信仰されている。'},
+  {id:'m013',unit:'minzoku',lv:'BASIC',q:'言語・宗教・生活習慣などの文化の違いによる人々の区分を何というか。',choices:['民族','人種','国籍','部族'],ans:0,exp:'言語・宗教・生活習慣などの文化の違いによる人々の区分を民族という。ゲルマン系，ラテン系，スラブ系，アラブ系などがある。'},
+  // STANDARD
+  {id:'m014',unit:'minzoku',lv:'STANDARD',q:'米が多く栽培されている気候帯として正しいものはどれか。',choices:['熱帯・温帯（雨が多い地域）','乾燥帯（雨が少ない地域）','亜寒帯（冷帯）','寒帯'],ans:0,exp:'米は雨が多い地域（熱帯・温帯）で栽培される。麺に加工する地域もある。小麦は雨が少ない地域（温帯・乾燥帯）で栽培される。'},
+  {id:'m015',unit:'minzoku',lv:'STANDARD',q:'イスラム教が最も広く信仰されている地域はどこか。',choices:['西アジア・北アフリカ・東南アジアの一部','ヨーロッパ','東アジア','南アメリカ'],ans:0,exp:'イスラム教は西アジア・北アフリカを中心に，インドネシアなど東南アジアの一部にも広く分布する。信者数は約27.4億人（2019年）。'},
+  {id:'m016',unit:'minzoku',lv:'STANDARD',q:'メッカが聖地となっている宗教はどれか。またその聖典の組み合わせとして正しいものはどれか。',choices:['イスラム教・コーラン','キリスト教・聖書','仏教・経','ヒンドゥー教・ヴェーダ'],ans:0,exp:'メッカ（サウジアラビア）はイスラム教の聖地。コーランが教典で，1日5回メッカに向かって礼拝する。ラマダン（断食月）がある。'},
+  {id:'m017',unit:'minzoku',lv:'STANDARD',q:'次のうち，衣食住が気候と結びついている例として正しいのはどれか。',choices:['寒い地域では保温性の高い毛皮や毛糸の衣服，熱い地域では風通しの良い衣服が使われる','宗教の影響で衣服が決まっており，気候は関係しない','現代では全世界で洋服が主流になり，気候との関係はなくなった','住居は気候ではなく，その地域の文化のみで決まる'],ans:0,exp:'衣食住は気候・農業・宗教の影響を受ける。暑い地域→風通しの良い木綿・麻，寒い地域→毛皮・毛糸，住居→その地域で手に入りやすい材料（木・石・土・れんがなど）が使われる。'},
+  {id:'m018',unit:'minzoku',lv:'STANDARD',q:'キリスト教が最も多く信仰されている地域はどれか。',choices:['ヨーロッパ・南北アメリカ・サブサハラアフリカ','東アジア・東南アジア','西アジア・北アフリカ','中央アジア'],ans:0,exp:'キリスト教はヨーロッパ・南北アメリカ・サブサハラアフリカなどで多く信仰されている。信者数は約36億人で最多。'},
+  {id:'m019',unit:'minzoku',lv:'STANDARD',q:'次のうち，仏教の開祖と開かれた地域の組み合わせとして正しいものはどれか。',choices:['シャカ・インド','ムハンマド・アラビア半島','イエス・パレスチナ','孔子・中国'],ans:0,exp:'仏教は紀元前6世紀ごろシャカ（釈迦）がインドで開いた。その後大乗仏教が東アジアへ，上座部仏教が東南アジアへ広まった。'},
+  // ADVANCED
+  {id:'m020',unit:'minzoku',lv:'ADVANCED',q:'食の国際化が進む中で，伝統的な食文化が変化している例として正しいのはどれか。',choices:['世界各地で洋食やファストフードが普及し，伝統食が減少傾向にある','伝統食は宗教上の理由で変化しない','食の国際化は農業の影響のみで，宗教・文化は関係しない','現代では伝統食が世界中で普及し，逆に均質化している'],ans:0,exp:'現代は食の国際化が進み，洋服・コンクリートのビルなど世界的な画一化が進む一方，伝統食や民族衣装は祭りや結婚式などの特別な場面で着られる。'},
+  {id:'m021',unit:'minzoku',lv:'ADVANCED',q:'次のうち，ハラルのマークが示す意味として正しいのはどれか。',choices:['イスラム教の戒律に従った食料や製品であることを示す','キリスト教の教会が認定した食料','仏教の寺院が認定したベジタリアン食品','ヒンドゥー教の聖地で生産された食料'],ans:0,exp:'ハラルは「許されたもの」を意味するアラビア語。イスラム教の戒律で食べることが許された食料や製品につけられるマーク。豚肉・酒を含む製品にはつかない。'},
+  {id:'m022',unit:'minzoku',lv:'ADVANCED',q:'民族紛争が起こりやすい背景として最も適切なものはどれか。',choices:['言語・宗教・文化の違いから生まれた民族間の対立・差別・抑圧','気候変動による食糧不足','経済格差のみが原因で，文化的な要因はない','国境線と民族の分布が一致しているため'],ans:0,exp:'民族紛争は言語・宗教・生活習慣などの文化的違いが背景にあることが多い。植民地時代に引かれた国境が民族分布と一致していない地域では対立が起こりやすい。'},
+];
+
+// ===== STORAGE =====
+const SK = 'shakai_stats';
+const WK = 'shakai_weak';
+function loadStats(){return JSON.parse(localStorage.getItem(SK)||'{}');}
+function saveStats(s){localStorage.setItem(SK,JSON.stringify(s));}
+function loadWeak(){return JSON.parse(localStorage.getItem(WK)||'[]');}
+function saveWeak(arr){localStorage.setItem(WK,JSON.stringify(arr));}
+function addWeak(id){const w=loadWeak();if(!w.includes(id)){w.push(id);saveWeak(w);}}
+function removeWeak(id){saveWeak(loadWeak().filter(x=>x!==id));}
+
+// ===== UNIT LABEL =====
+function unitLabel(u){return{kiko:'気候区分',kurashi:'くらし',minzoku:'衣食住・民族・宗教'}[u]||u;}
+
+// ===== SCREEN =====
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ===== TOP =====
+function updateTop(){
+  const s=loadStats();
+  const w=loadWeak();
+  let tc=0,tt=0;
+  ['kiko','kurashi','minzoku'].forEach(u=>{
+    const d=s[u]||{correct:0,total:0};
+    tc+=d.correct;tt+=d.total;
+    const acc=d.total>0?Math.round(d.correct/d.total*100)+'%':'未挑戦';
+    document.getElementById('acc-'+u).textContent=d.total>0?`正答率 ${acc}`:'未挑戦';
+  });
+  document.getElementById('top-total-correct').textContent=tc;
+  document.getElementById('top-acc').textContent=tt>0?Math.round(tc/tt*100)+'%':'—';
+  document.getElementById('top-weak-cnt').textContent=w.length;
+}
+
+// ===== HOME =====
+let currentUnit='';
+function openHome(unit){
+  currentUnit=unit;
+  const titles={kiko:'気候区分',kurashi:'くらし',minzoku:'衣食住・民族・宗教',all:'全単元',weak:'苦手克服'};
+  document.getElementById('home-title').textContent=titles[unit]||unit;
+  const s=loadStats();
+  const w=loadWeak();
+  ['BASIC','STANDARD','ADVANCED','ALL'].forEach(lv=>{
+    const key=unit==='all'?('all_'+lv):(unit+'_'+lv);
+    const d=s[key]||{correct:0,total:0};
+    const el=document.getElementById('home-acc-'+lv.toLowerCase());
+    if(el)el.textContent=d.total>0?`正答率 ${Math.round(d.correct/d.total*100)}%`:'—';
+  });
+  document.getElementById('home-weak-count').textContent=w.length+'問登録中';
+  showScreen('home');
+}
+
+// ===== QUIZ STATE =====
+let quizQueue=[],quizIdx=0,answered=false,firstMiss=false;
+let sessionPts=0,sessionCorrect=0,sessionTotal=0,combo=0;
+let currentLevel='ALL',isWeakMode=false;
+
+function startQuiz(level){
+  currentLevel=level;
+  isWeakMode=(level==='WEAK');
+  let pool=[];
+  if(level==='WEAK'){
+    const w=loadWeak();
+    if(w.length===0){alert('苦手問題が登録されていません。');return;}
+    pool=QUESTIONS.filter(q=>w.includes(q.id));
+  } else if(currentUnit==='all'||currentUnit==='weak'){
+    pool=level==='ALL'?QUESTIONS:QUESTIONS.filter(q=>q.lv===level);
+  } else {
+    pool=QUESTIONS.filter(q=>q.unit===currentUnit&&(level==='ALL'||q.lv===level));
+  }
+  if(pool.length===0){alert('この条件の問題がありません。');return;}
+  quizQueue=shuffle(pool);
+  quizIdx=0;sessionPts=0;sessionCorrect=0;sessionTotal=quizQueue.length;combo=0;
+  showScreen('quiz');
+  showQ();
+}
+
+function shuffle(arr){return arr.slice().sort(()=>Math.random()-.5);}
+
+function showQ(){
+  answered=false;firstMiss=false;
+  const q=quizQueue[quizIdx];
+  document.getElementById('retry-msg').style.display='none';
+  document.getElementById('exp-box').style.display='none';
+  document.getElementById('next-btn').style.display='none';
+  document.getElementById('quiz-body').scrollTop=0;
+  const pct=Math.round(quizIdx/quizQueue.length*100);
+  document.getElementById('prog-label').textContent=(quizIdx+1)+' / '+quizQueue.length;
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('quiz-score').textContent=sessionPts+'pt';
+  const cb=document.getElementById('combo-badge');
+  if(combo>=3){cb.style.display='';cb.textContent='🔥×'+combo;}else{cb.style.display='none';}
+  const lv=document.getElementById('q-lv');
+  lv.className='q-lv '+q.lv;
+  lv.textContent={BASIC:'⭐ BASIC',STANDARD:'⭐⭐ STANDARD',ADVANCED:'⭐⭐⭐ ADVANCED'}[q.lv];
+  document.getElementById('q-unit-label').textContent=unitLabel(q.unit);
+  document.getElementById('q-text').textContent=q.q;
+  const shuffled=shuffle(q.choices.map((c,i)=>({c,i})));
+  const choicesEl=document.getElementById('choices');
+  choicesEl.innerHTML='';
+  shuffled.forEach(({c,i})=>{
+    const btn=document.createElement('button');
+    btn.className='choice-btn';
+    btn.textContent=c;
+    btn.onclick=()=>answer(i,btn,q,shuffled);
+    choicesEl.appendChild(btn);
+  });
+}
+
+function answer(idx,btn,q,shuffled){
+  if(answered)return;
+  const correct=idx===q.ans;
+  const pts={BASIC:1,STANDARD:2,ADVANCED:3}[q.lv];
+  if(!correct){
+    btn.classList.add('wrong');
+    btn.disabled=true;
+    document.getElementById('retry-msg').style.display='';
+    if(!firstMiss){
+      addWeak(q.id);
+      const s=loadStats();
+      const key1=isWeakMode?q.unit:currentUnit;
+      const key2=isWeakMode?(q.unit+'_'+(q.lv||'ALL')):(currentUnit+'_'+currentLevel);
+      if(!s[key1])s[key1]={correct:0,total:0};
+      s[key1].total++;
+      if(!s[key2])s[key2]={correct:0,total:0};
+      s[key2].total++;
+      saveStats(s);
+      firstMiss=true;combo=0;
+    }
+    return;
+  }
+  answered=true;
+  document.getElementById('retry-msg').style.display='none';
+  document.querySelectorAll('.choice-btn').forEach(b=>b.disabled=true);
+  btn.classList.add('correct');
+  if(!firstMiss){
+    removeWeak(q.id);
+    sessionCorrect++;
+    combo++;
+    const earn=pts*(combo>=3?2:1);
+    sessionPts+=earn;
+    const s=loadStats();
+    const key1=isWeakMode?q.unit:currentUnit;
+    const key2=isWeakMode?(q.unit+'_'+(q.lv||'ALL')):(currentUnit+'_'+currentLevel);
+    if(!s[key1])s[key1]={correct:0,total:0};
+    s[key1].correct++;s[key1].total++;
+    if(!s[key2])s[key2]={correct:0,total:0};
+    s[key2].correct++;s[key2].total++;
+    saveStats(s);
+  }
+  document.getElementById('exp-box').style.display='';
+  document.getElementById('exp-box').textContent=q.exp;
+  document.getElementById('next-btn').style.display='';
+  document.getElementById('next-btn').textContent=quizIdx+1<quizQueue.length?'次の問題 →':'結果を見る';
+}
+
+function nextQ(){
+  quizIdx++;
+  if(quizIdx>=quizQueue.length){showResult();return;}
+  showQ();
+}
+
+function showResult(){
+  document.getElementById('result-pts').textContent=sessionPts;
+  document.getElementById('res-correct').textContent=sessionCorrect;
+  document.getElementById('res-total').textContent=sessionTotal;
+  document.getElementById('res-acc').textContent=sessionTotal>0?Math.round(sessionCorrect/sessionTotal*100)+'%':'—';
+  showScreen('result');
+  updateTop();
+}
+
+// ===== QUIT MODAL =====
+function confirmQuit(){document.getElementById('quit-modal').classList.add('show');}
+function closeQuit(){document.getElementById('quit-modal').classList.remove('show');}
+function doQuit(){closeQuit();showScreen('top');updateTop();}
+
+// ===== INIT =====
+updateTop();
+</script>
+</body>
+</html>
